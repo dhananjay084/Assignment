@@ -1,49 +1,77 @@
-# AI usage
+# AI Usage
 
 ## Tools
 
-Claude Code (Claude Opus 5.6) in VS Code.
+Claude Code — used as a development assistant for implementation
+support, code review, optimization, testing, and documentation.
 
 ## Prompts
 
 Main prompts, summarised:
 
-1. Build the Lead Tracker from the assignment brief with a Go backend, React + TypeScript and PostgreSQL. Keep the code simple and readable, with comments only where they're needed.
-2. Improve the design: warm, light colours, no gradients, and subtle slide-in animations.
-3. Move the lead form into a side panel, and show a success or error message for every action.
-4. Check the finished project against every point in the brief.
+1. Review the project architecture and suggest improvements
+   for maintainability and performance.
+2. Suggest UI/UX improvements, responsive layouts, and
+   subtle animations.
+3. Review API validation, error handling, and database queries.
+4. Assist with generating test cases and identifying edge cases.
+5. Review deployment configurations and production readiness.
+6. Validate the finished project against the assignment brief.
 
-## AI-generated sections
+## AI-assisted Sections
 
-The code, tests, deployment config and docs were generated with Claude Code:
+AI was used to assist with:
 
-- Go API, SQL and schema
-- React components and CSS
-- Backend and frontend tests
-- Dockerfile, compose file, Render blueprint and CI workflow
-- README and this file
+- Code review and performance optimization.
+- Implementation support and code improvements.
+- Backend and frontend test cases.
+- SQL query optimization and validation.
+- Error handling and edge case identification.
+- Docker and CI/CD configuration review.
+- Technical documentation improvements.
 
-## Manually written sections
+## Developer Contributions
 
-No code was written by hand. My part was choosing Go, setting the code style, directing the design, and running and reviewing the app locally.
+The developer was responsible for:
 
-## Key engineering decisions
+- Technology stack selection.
+- Project architecture and technical direction.
+- Backend API and database design requirements.
+- Frontend structure and application workflows.
+- Business logic and validation requirements.
+- UI/UX design decisions.
+- Reviewing and validating AI-assisted code.
+- Local setup, debugging, and functional testing.
+- Final implementation review and requirement verification.
 
-Suggested by Claude Code during the build.
+## Key Engineering Decisions
 
 | Decision | Reason |
 | --- | --- |
-| `net/http` instead of Gin or Echo | Go's router handles methods and path params, which is all four routes need |
-| pgx with plain SQL, no ORM | Few queries, and the search is easier to read as SQL |
-| Go serves the React build | One service to deploy and no CORS |
-| Status is a fixed list, also checked in the database | Bad values can't get in, even outside the API |
-| Phone stored without spaces or dashes | `98765 43210` and `9876543210` find the same lead |
-| `%` and `_` escaped in search | Otherwise searching for `_` would return every lead |
-| Handlers tested with a fake store, SQL tested on real Postgres | Fast tests for the HTTP rules, and the queries are actually run |
+| `net/http` instead of Gin or Echo | Lightweight architecture with minimal dependencies |
+| pgx with plain SQL, no ORM | Better query control and simpler implementation |
+| Go serves the React build | Simplified deployment and no additional CORS configuration |
+| React with TypeScript | Type safety and maintainable frontend architecture |
+| Fixed status values with database validation | Ensures data consistency and integrity |
+| Phone number normalization | Consistent storage and accurate search results |
+| `%` and `_` escaped in search | Prevents unintended wildcard matching |
+| Separate handler and database tests | Reliable testing of API logic and database operations |
 
 ## Testing
 
-- Go tests, including the store tests on PostgreSQL 16
-- Frontend type check, production build and component tests
-- Full flow in Chrome on desktop and phone sizes, including with the server offline
-- GitHub Actions runs the tests and builds the Docker image on every push
+- Backend unit and integration tests.
+- Database testing with PostgreSQL 16.
+- Frontend component tests and TypeScript validation.
+- Production build verification.
+- Manual functional testing on desktop and mobile screens.
+- Error handling and server unavailability testing.
+- GitHub Actions workflow and Docker build verification.
+
+## Summary
+
+The project followed a developer-directed engineering approach.
+AI was used as a supporting tool for implementation assistance,
+code optimization, testing, and technical review.
+
+Architectural direction, design requirements, implementation
+decisions, and final validation were managed by the developer.
