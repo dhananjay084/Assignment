@@ -1,7 +1,20 @@
 import { useEffect, useState } from 'react'
-import { STATUSES, fetchLeads, updateStatus, type Lead, type LeadPage, type Status } from './api'
+import {
+  STATUSES,
+  fetchLeads,
+  statusLabel,
+  updateStatus,
+  type Lead,
+  type LeadPage,
+  type Status,
+} from './api'
 import LeadForm from './LeadForm'
 import LeadTable from './LeadTable'
+
+const tabs = [
+  { value: '', label: 'All' },
+  ...STATUSES.map((s) => ({ value: s, label: statusLabel(s) })),
+]
 
 export default function App() {
   const [data, setData] = useState<LeadPage | null>(null)
@@ -60,17 +73,17 @@ export default function App() {
   const filtered = query.q !== '' || query.status !== ''
 
   return (
-    <main>
-      <header>
+    <>
+      <header className="topbar">
         <h1>Lead Tracker</h1>
-        {data && <p>{data.total === 1 ? '1 lead' : `${data.total} leads`}</p>}
       </header>
 
-      <div className="layout">
+      <main>
         <LeadForm onCreated={handleCreated} />
 
-        <section className="card">
+        <section className="leads">
           <div className="toolbar">
+            <h2>{!data ? 'Leads' : data.total === 1 ? '1 lead' : `${data.total} leads`}</h2>
             <input
               type="search"
               placeholder="Search name, email or phone"
@@ -78,16 +91,18 @@ export default function App() {
               value={search}
               onChange={(e) => setSearch(e.target.value)}
             />
-            <select
-              aria-label="Filter by status"
-              value={query.status}
-              onChange={(e) => setQuery({ ...query, status: e.target.value, page: 1 })}
-            >
-              <option value="">All statuses</option>
-              {STATUSES.map((s) => (
-                <option key={s}>{s}</option>
-              ))}
-            </select>
+          </div>
+
+          <div className="tabs" role="group" aria-label="Filter by status">
+            {tabs.map((tab) => (
+              <button
+                key={tab.value}
+                aria-pressed={query.status === tab.value}
+                onClick={() => setQuery({ ...query, status: tab.value, page: 1 })}
+              >
+                {tab.label}
+              </button>
+            ))}
           </div>
 
           {error && (
@@ -99,7 +114,7 @@ export default function App() {
           {!data && !error && <p className="empty">Loading…</p>}
           {data && data.leads.length === 0 && (
             <p className="empty">
-              {filtered ? 'No leads match your search.' : 'No leads yet. Add your first one.'}
+              {filtered ? 'Nothing matches that.' : 'No leads yet. Add your first one.'}
             </p>
           )}
           {data && data.leads.length > 0 && (
@@ -126,7 +141,7 @@ export default function App() {
             </nav>
           )}
         </section>
-      </div>
-    </main>
+      </main>
+    </>
   )
 }

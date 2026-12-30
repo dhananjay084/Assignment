@@ -10,7 +10,9 @@ The work came from one main prompt: the assignment text, plus these instructions
 
 > Use Go for the backend and the frontend stack from the assignment. The code should read like a person wrote it with AI help, not like raw AI output. Don't add too many comments, only the necessary ones.
 
-The rest of the session was the agent working through that: backend, tests, frontend, deployment config, docs.
+The agent worked through that: backend, tests, frontend, deployment config, docs. After running the app locally I asked for a redesign (paraphrased):
+
+> Make the design more attractive, but it shouldn't look AI-made. No gradients, and it should feel like a person designed it.
 
 ## AI-generated sections
 

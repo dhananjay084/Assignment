@@ -62,7 +62,7 @@ test('filtering goes back to the first page', async () => {
   await userEvent.click(await screen.findByRole('button', { name: 'Next' }))
   await waitFor(() => expect(urls()).toContain('/api/leads?page=2'))
 
-  await userEvent.selectOptions(screen.getByLabelText('Filter by status'), 'won')
+  await userEvent.click(screen.getByRole('button', { name: 'Won' }))
   await waitFor(() => expect(urls()).toContain('/api/leads?page=1&status=won'))
 })
 
@@ -94,6 +94,9 @@ test('changes the status of a lead', async () => {
 })
 
 test('submits the form and clears it', async () => {
+  fetchMock.mockImplementation((_url, options) =>
+    options?.method === 'POST' ? json(asha, 201) : listOf([asha]),
+  )
   render(<App />)
   const name = screen.getByLabelText<HTMLInputElement>('Name')
   await userEvent.type(name, 'Asha Rao')
@@ -102,6 +105,7 @@ test('submits the form and clears it', async () => {
   await userEvent.click(screen.getByRole('button', { name: 'Add lead' }))
 
   await waitFor(() => expect(name.value).toBe(''))
+  screen.getByText('Asha Rao was added.')
   const post = fetchMock.mock.calls.find(([, options]) => options?.method === 'POST')
   expect(JSON.parse(String(post?.[1]?.body))).toEqual({
     name: 'Asha Rao',

@@ -1,6 +1,10 @@
 export const STATUSES = ['new', 'contacted', 'qualified', 'won', 'lost'] as const
 export type Status = (typeof STATUSES)[number]
 
+export function statusLabel(status: Status) {
+  return status[0].toUpperCase() + status.slice(1)
+}
+
 export interface Lead {
   id: number
   name: string

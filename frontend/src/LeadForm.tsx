@@ -1,5 +1,13 @@
 import { useState, type FormEvent } from 'react'
-import { ApiError, STATUSES, createLead, type FieldErrors, type NewLead, type Status } from './api'
+import {
+  ApiError,
+  STATUSES,
+  createLead,
+  statusLabel,
+  type FieldErrors,
+  type NewLead,
+  type Status,
+} from './api'
 
 const empty: NewLead = { name: '', email: '', phone: '', status: 'new' }
 
@@ -8,14 +16,17 @@ export default function LeadForm({ onCreated }: { onCreated: () => void }) {
   const [errors, setErrors] = useState<FieldErrors>({})
   const [formError, setFormError] = useState('')
   const [saving, setSaving] = useState(false)
+  const [added, setAdded] = useState('')
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault()
     setSaving(true)
     setErrors({})
     setFormError('')
+    setAdded('')
     try {
-      await createLead(form)
+      const lead = await createLead(form)
+      setAdded(lead.name)
       setForm(empty)
       onCreated()
     } catch (err) {
@@ -52,8 +63,8 @@ export default function LeadForm({ onCreated }: { onCreated: () => void }) {
 
   // noValidate: the API owns validation, so the messages come from one place
   return (
-    <form className="card lead-form" onSubmit={handleSubmit} noValidate>
-      <h2>Add lead</h2>
+    <form className="lead-form" onSubmit={handleSubmit} noValidate>
+      <h2>New lead</h2>
       {field('name', 'Name', 'text')}
       {field('email', 'Email', 'email')}
       {field('phone', 'Phone', 'tel')}
@@ -65,7 +76,9 @@ export default function LeadForm({ onCreated }: { onCreated: () => void }) {
           onChange={(e) => setForm({ ...form, status: e.target.value as Status })}
         >
           {STATUSES.map((s) => (
-            <option key={s}>{s}</option>
+            <option key={s} value={s}>
+              {statusLabel(s)}
+            </option>
           ))}
         </select>
       </div>
@@ -77,6 +90,9 @@ export default function LeadForm({ onCreated }: { onCreated: () => void }) {
       <button type="submit" disabled={saving}>
         {saving ? 'Saving…' : 'Add lead'}
       </button>
+      <p className="added" role="status">
+        {added && `${added} was added.`}
+      </p>
     </form>
   )
 }
