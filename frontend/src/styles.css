@@ -548,6 +548,11 @@ dialog[open] .field:nth-of-type(4) {
 
   .picker select {
     width: 130px;
+    padding: 0 22px 0 27px;
+  }
+
+  .who a {
+    font-size: 13px;
   }
 
   .phone,
