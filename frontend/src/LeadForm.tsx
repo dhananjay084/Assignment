@@ -5,30 +5,33 @@ import {
   createLead,
   statusLabel,
   type FieldErrors,
+  type Lead,
   type NewLead,
   type Status,
 } from './api'
 
 const empty: NewLead = { name: '', email: '', phone: '', status: 'new' }
 
-export default function LeadForm({ onCreated }: { onCreated: () => void }) {
+interface Props {
+  onCreated: (lead: Lead) => void
+  onCancel: () => void
+}
+
+export default function LeadForm({ onCreated, onCancel }: Props) {
   const [form, setForm] = useState(empty)
   const [errors, setErrors] = useState<FieldErrors>({})
   const [formError, setFormError] = useState('')
   const [saving, setSaving] = useState(false)
-  const [added, setAdded] = useState('')
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault()
     setSaving(true)
     setErrors({})
     setFormError('')
-    setAdded('')
     try {
       const lead = await createLead(form)
-      setAdded(lead.name)
       setForm(empty)
-      onCreated()
+      onCreated(lead)
     } catch (err) {
       const fields = err instanceof ApiError ? err.fields : {}
       setErrors(fields)
@@ -64,7 +67,7 @@ export default function LeadForm({ onCreated }: { onCreated: () => void }) {
   // noValidate: the API owns validation, so the messages come from one place
   return (
     <form className="lead-form" onSubmit={handleSubmit} noValidate>
-      <h2>New lead</h2>
+      <h2 id="dialog-title">New lead</h2>
       {field('name', 'Name', 'text')}
       {field('email', 'Email', 'email')}
       {field('phone', 'Phone', 'tel')}
@@ -87,12 +90,14 @@ export default function LeadForm({ onCreated }: { onCreated: () => void }) {
           {formError}
         </p>
       )}
-      <button type="submit" disabled={saving}>
-        {saving ? 'Saving…' : 'Add lead'}
-      </button>
-      <p className="added" role="status">
-        {added && `${added} was added.`}
-      </p>
+      <div className="actions">
+        <button type="button" className="ghost" onClick={onCancel}>
+          Cancel
+        </button>
+        <button type="submit" className="primary" disabled={saving}>
+          {saving ? 'Saving…' : 'Add lead'}
+        </button>
+      </div>
     </form>
   )
 }

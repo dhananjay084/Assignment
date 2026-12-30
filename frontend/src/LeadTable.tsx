@@ -20,10 +20,10 @@ export default function LeadTable({ leads, onStatusChange }: Props) {
         </tr>
       </thead>
       <tbody>
-        {leads.map((lead) => {
+        {leads.map((lead, i) => {
           const created = new Date(lead.createdAt)
           return (
-            <tr key={lead.id}>
+            <tr key={lead.id} style={{ animationDelay: `${i * 45}ms` }}>
               <td className="who">
                 <strong>{lead.name}</strong>
                 <a href={`mailto:${lead.email}`}>{lead.email}</a>

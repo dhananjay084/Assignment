@@ -27,6 +27,14 @@ function urls() {
   return fetchMock.mock.calls.map(([url]) => String(url))
 }
 
+// jsdom doesn't implement these
+HTMLDialogElement.prototype.showModal = function () {
+  this.open = true
+}
+HTMLDialogElement.prototype.close = function () {
+  this.open = false
+}
+
 beforeEach(() => {
   fetchMock.mockReset()
   fetchMock.mockImplementation(() => listOf([asha]))
@@ -38,7 +46,7 @@ afterEach(cleanup)
 test('lists leads', async () => {
   render(<App />)
   await screen.findByText('Asha Rao')
-  screen.getByText('1 lead')
+  screen.getByRole('heading', { name: '1 lead' })
 })
 
 test('shows an empty state', async () => {
@@ -98,6 +106,7 @@ test('submits the form and clears it', async () => {
     options?.method === 'POST' ? json(asha, 201) : listOf([asha]),
   )
   render(<App />)
+  await userEvent.click(screen.getByRole('button', { name: 'New lead' }))
   const name = screen.getByLabelText<HTMLInputElement>('Name')
   await userEvent.type(name, 'Asha Rao')
   await userEvent.type(screen.getByLabelText('Email'), 'asha@example.com')
@@ -106,6 +115,7 @@ test('submits the form and clears it', async () => {
 
   await waitFor(() => expect(name.value).toBe(''))
   screen.getByText('Asha Rao was added.')
+  expect(screen.queryByRole('dialog')).toBeNull()
   const post = fetchMock.mock.calls.find(([, options]) => options?.method === 'POST')
   expect(JSON.parse(String(post?.[1]?.body))).toEqual({
     name: 'Asha Rao',
@@ -122,12 +132,14 @@ test('shows field errors from the API and keeps the input', async () => {
       : listOf([]),
   )
   render(<App />)
+  await userEvent.click(screen.getByRole('button', { name: 'New lead' }))
   const email = screen.getByLabelText<HTMLInputElement>('Email')
   await userEvent.type(email, 'nope')
   await userEvent.click(screen.getByRole('button', { name: 'Add lead' }))
 
   await screen.findByText('Enter a valid email')
   expect(email.value).toBe('nope')
+  screen.getByRole('dialog')
 })
 
 test('shows an error when loading fails', async () => {
