@@ -1,13 +1,13 @@
 :root {
-  color-scheme: dark;
-  --bg: #0f1315;
-  --slot: #191f22;
-  --slot-hover: #20272b;
-  --line: #333d42;
-  --text: #e9edee;
-  --muted: #97a4a9;
-  --signal: #ff7b36;
-  --red: #ff8b80;
+  --bg: #fffcf5;
+  --card: #fff;
+  --line: #ecdfc8;
+  --edge: #c9b797;
+  --text: #2c2115;
+  --muted: #75654f;
+  --sun: #ffc233;
+  --focus: #b84a00;
+  --red: #b3261e;
   --tech: 'Chakra Petch', sans-serif;
   --snap: cubic-bezier(0.2, 0.9, 0.25, 1);
 }
@@ -55,27 +55,32 @@ button:disabled {
 }
 
 :focus-visible {
-  outline: 2px solid var(--signal);
+  outline: 2px solid var(--focus);
   outline-offset: 2px;
 }
 
 .topbar,
 main {
-  max-width: 1160px;
-  margin: 0 auto;
-  padding: 0 28px;
+  padding: 0 max(28px, calc((100% - 1104px) / 2));
 }
 
 .topbar {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding-top: 24px;
+  height: 74px;
+  background: var(--sun);
 }
 
 main {
-  padding-top: 44px;
+  padding-top: 36px;
   padding-bottom: 60px;
+  transition: transform 0.45s var(--snap);
+}
+
+/* the page makes a little room when the form slides in */
+body:has(dialog[open]) main {
+  transform: translateX(-40px);
 }
 
 .primary,
@@ -88,23 +93,14 @@ main {
 }
 
 .primary {
-  color: #17100b;
-  background: var(--signal);
-  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 11px), calc(100% - 11px) 100%, 0 100%);
-  transition:
-    background 0.15s,
-    clip-path 0.2s var(--snap);
+  color: #fff;
+  background: var(--text);
+  border-radius: 6px;
+  transition: background 0.15s;
 }
 
 .primary:hover:enabled {
-  background: #ff935a;
-  clip-path: polygon(0 0, 100% 0, 100% 100%, 100% 100%, 0 100%);
-}
-
-/* clip-path would cut off an outer outline */
-.primary:focus-visible {
-  outline-color: #17100b;
-  outline-offset: -5px;
+  background: #4d3b27;
 }
 
 .ghost {
@@ -142,9 +138,9 @@ main {
   width: 100%;
   height: 42px;
   padding: 0 12px;
-  background: var(--slot);
-  border: 1px solid var(--line);
-  border-radius: 0;
+  background: var(--card);
+  border: 1px solid var(--edge);
+  border-radius: 6px;
   transition: border-color 0.15s;
 }
 
@@ -155,7 +151,7 @@ main {
 .toolbar input:hover,
 .field input:hover,
 .field select:hover {
-  border-color: #6b797f;
+  border-color: #8f7c5c;
 }
 
 input::placeholder {
@@ -167,7 +163,8 @@ input::placeholder {
   display: grid;
   grid-template-columns: repeat(6, 1fr);
   margin: 26px 0 8px;
-  background: var(--slot);
+  background: #fff1d0;
+  border-radius: 6px;
 }
 
 .tabs button {
@@ -187,14 +184,15 @@ input::placeholder {
 }
 
 .tabs button[aria-pressed='true'] {
-  color: #17100b;
+  color: var(--text);
 }
 
 .marker {
   position: absolute;
   inset: 0 auto 0 0;
   width: calc(100% / 6);
-  background: var(--text);
+  background: var(--sun);
+  border-radius: 6px;
   transition: transform 0.35s var(--snap);
 }
 
@@ -202,7 +200,7 @@ table {
   width: 100%;
   table-layout: fixed;
   border-collapse: separate;
-  border-spacing: 0 5px;
+  border-spacing: 0 8px;
 }
 
 th:first-child {
@@ -219,8 +217,20 @@ th {
 
 td {
   padding: 13px 18px;
-  background: var(--slot);
-  transition: background 0.15s;
+  background: var(--card);
+  border: solid var(--line);
+  border-width: 1px 0;
+  transition: border-color 0.15s;
+}
+
+td:first-child {
+  border-left-width: 1px;
+  border-radius: 6px 0 0 6px;
+}
+
+td:last-child {
+  border-right-width: 1px;
+  border-radius: 0 6px 6px 0;
 }
 
 tbody tr {
@@ -228,7 +238,7 @@ tbody tr {
 }
 
 tbody tr:hover td {
-  background: var(--slot-hover);
+  border-color: var(--edge);
 }
 
 .who strong {
@@ -274,6 +284,7 @@ tbody tr:hover td {
   width: 9px;
   height: 9px;
   margin-top: -4.5px;
+  border-radius: 2px;
   background: var(--mark);
   transition: background 0.3s;
   pointer-events: none;
@@ -300,28 +311,28 @@ tbody tr:hover td {
   appearance: none;
   background: var(--bg);
   border: 1px solid var(--line);
-  border-radius: 0;
+  border-radius: 6px;
   cursor: pointer;
 }
 
 .picker select:hover {
-  border-color: #6b797f;
+  border-color: #8f7c5c;
 }
 
 .new {
-  --mark: #5aa9ff;
+  --mark: #2f7fd6;
 }
 .contacted {
-  --mark: #ffc53d;
+  --mark: #f0920a;
 }
 .qualified {
-  --mark: #bd8cff;
+  --mark: #8a55c7;
 }
 .won {
-  --mark: #45d483;
+  --mark: #2c9a55;
 }
 .lost {
-  --mark: #75838a;
+  --mark: #a3978a;
 }
 
 .empty {
@@ -343,12 +354,13 @@ tbody tr:hover td {
   font-family: var(--tech);
   font-weight: 500;
   color: var(--text);
-  background: var(--slot);
-  border: 0;
+  background: var(--card);
+  border: 1px solid var(--edge);
+  border-radius: 6px;
 }
 
 .pager button:hover:enabled {
-  background: var(--slot-hover);
+  border-color: #8f7c5c;
 }
 
 .error {
@@ -369,33 +381,34 @@ tbody tr:hover td {
 }
 
 dialog {
-  width: min(440px, calc(100vw - 32px));
+  width: min(420px, 100vw);
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0 0 0 auto;
   padding: 0;
+  overflow-x: hidden;
   color: var(--text);
-  background: var(--slot);
+  background: var(--card);
   border: 0;
-  border-top: 3px solid var(--signal);
-  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 22px), calc(100% - 22px) 100%, 0 100%);
-  opacity: 0;
-  transform: translateY(70px);
+  border-left: 6px solid var(--sun);
+  transform: translateX(100%);
   transition:
-    opacity 0.2s,
-    transform 0.4s var(--snap),
-    display 0.4s allow-discrete,
-    overlay 0.4s allow-discrete;
+    transform 0.45s var(--snap),
+    display 0.45s allow-discrete,
+    overlay 0.45s allow-discrete;
 }
 
 dialog::backdrop {
-  background: rgb(5 7 8 / 0.75);
+  background: rgb(70 48 18 / 0.35);
   opacity: 0;
   transition:
-    opacity 0.25s,
-    display 0.4s allow-discrete,
-    overlay 0.4s allow-discrete;
+    opacity 0.3s,
+    display 0.45s allow-discrete,
+    overlay 0.45s allow-discrete;
 }
 
 dialog[open] {
-  opacity: 1;
   transform: none;
 }
 
@@ -405,8 +418,7 @@ dialog[open]::backdrop {
 
 @starting-style {
   dialog[open] {
-    opacity: 0;
-    transform: translateY(70px);
+    transform: translateX(100%);
   }
 
   dialog[open]::backdrop {
@@ -415,7 +427,7 @@ dialog[open]::backdrop {
 }
 
 .lead-form {
-  padding: 26px 28px 28px;
+  padding: 32px 30px;
 }
 
 .lead-form h2 {
@@ -450,11 +462,6 @@ dialog[open] .field:nth-of-type(4) {
   color: var(--muted);
 }
 
-.field input,
-.field select {
-  background: var(--bg);
-}
-
 .field input[aria-invalid='true'] {
   border-color: var(--red);
 }
@@ -466,16 +473,10 @@ dialog[open] .field:nth-of-type(4) {
   margin-top: 24px;
 }
 
-.notice {
-  position: fixed;
-  right: 28px;
-  bottom: 28px;
-  margin: 0;
-  padding: 13px 20px;
+.toast {
   font-weight: 500;
-  color: #17100b;
-  background: var(--text);
-  animation: slot-in 0.4s var(--snap);
+  color: var(--text);
+  border: 1px solid var(--line);
 }
 
 @keyframes slot-in {
@@ -532,13 +533,14 @@ dialog[open] .field:nth-of-type(4) {
     gap: 6px 12px;
     margin-bottom: 6px;
     padding: 14px;
-    background: var(--slot);
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 6px;
   }
 
-  td,
-  tbody tr:hover td {
+  td {
     padding: 0;
-    background: none;
+    border: 0;
   }
 
   .status {

@@ -23,7 +23,7 @@ backend/
   schema.sql     table and indexes, applied on startup
 frontend/src/
   App.tsx        list state: search, filter, paging
-  LeadDialog.tsx modal wrapper around <dialog>
+  LeadDialog.tsx side panel built on <dialog>
   LeadForm.tsx   create form
   LeadTable.tsx  table with the status dropdown
   api.ts         typed fetch calls

@@ -1,5 +1,6 @@
 import { cleanup, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import toast from 'react-hot-toast'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import App from './App'
 import type { Lead } from './api'
@@ -28,6 +29,7 @@ function urls() {
 }
 
 // jsdom doesn't implement these
+window.matchMedia = () => ({ matches: true }) as MediaQueryList
 HTMLDialogElement.prototype.showModal = function () {
   this.open = true
 }
@@ -41,7 +43,10 @@ beforeEach(() => {
   vi.stubGlobal('fetch', fetchMock)
 })
 
-afterEach(cleanup)
+afterEach(() => {
+  cleanup()
+  toast.remove()
+})
 
 test('lists leads', async () => {
   render(<App />)
@@ -99,6 +104,19 @@ test('changes the status of a lead', async () => {
   await userEvent.selectOptions(select, 'won')
   await waitFor(() => expect(select.value).toBe('won'))
   expect(urls()).toContain('/api/leads/1/status')
+  screen.getByText('Asha Rao moved to Won')
+})
+
+test('says so when a status change fails', async () => {
+  fetchMock.mockImplementation((_url, options) =>
+    options?.method === 'PATCH' ? json({ error: 'boom' }, 500) : listOf([asha]),
+  )
+  render(<App />)
+
+  const select = await screen.findByLabelText<HTMLSelectElement>('Status of Asha Rao')
+  await userEvent.selectOptions(select, 'won')
+  await screen.findByText('Could not update Asha Rao')
+  expect(select.value).toBe('new')
 })
 
 test('submits the form and clears it', async () => {
@@ -114,7 +132,7 @@ test('submits the form and clears it', async () => {
   await userEvent.click(screen.getByRole('button', { name: 'Add lead' }))
 
   await waitFor(() => expect(name.value).toBe(''))
-  screen.getByText('Asha Rao was added.')
+  await screen.findByText('Asha Rao was added')
   expect(screen.queryByRole('dialog')).toBeNull()
   const post = fetchMock.mock.calls.find(([, options]) => options?.method === 'POST')
   expect(JSON.parse(String(post?.[1]?.body))).toEqual({
@@ -137,7 +155,8 @@ test('shows field errors from the API and keeps the input', async () => {
   await userEvent.type(email, 'nope')
   await userEvent.click(screen.getByRole('button', { name: 'Add lead' }))
 
-  await screen.findByText('Enter a valid email')
+  // once under the field, once in the toast
+  await waitFor(() => expect(screen.getAllByText('Enter a valid email')).toHaveLength(2))
   expect(email.value).toBe('nope')
   screen.getByRole('dialog')
 })
@@ -145,5 +164,6 @@ test('shows field errors from the API and keeps the input', async () => {
 test('shows an error when loading fails', async () => {
   fetchMock.mockImplementation(() => json({ error: 'boom' }, 500))
   render(<App />)
-  await screen.findByText(/Could not load leads/)
+  await screen.findByRole('button', { name: 'Retry' })
+  screen.getByText('Could not load leads')
 })

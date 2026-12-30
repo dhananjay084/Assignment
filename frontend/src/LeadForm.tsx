@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from 'react'
+import toast from 'react-hot-toast'
 import {
   ApiError,
   STATUSES,
@@ -20,14 +21,13 @@ interface Props {
 export default function LeadForm({ onCreated, onCancel }: Props) {
   const [form, setForm] = useState(empty)
   const [errors, setErrors] = useState<FieldErrors>({})
-  const [formError, setFormError] = useState('')
   const [saving, setSaving] = useState(false)
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault()
     setSaving(true)
     setErrors({})
-    setFormError('')
+    toast.dismiss()
     try {
       const lead = await createLead(form)
       setForm(empty)
@@ -35,8 +35,11 @@ export default function LeadForm({ onCreated, onCancel }: Props) {
     } catch (err) {
       const fields = err instanceof ApiError ? err.fields : {}
       setErrors(fields)
-      if (Object.keys(fields).length === 0) {
-        setFormError('Could not save the lead, please try again.')
+      const messages = Object.values(fields)
+      if (messages.length === 0) {
+        toast.error('Could not save the lead. Please try again.')
+      } else {
+        toast.error(messages.length === 1 ? messages[0] : 'Please fix the highlighted fields')
       }
     } finally {
       setSaving(false)
@@ -85,11 +88,6 @@ export default function LeadForm({ onCreated, onCancel }: Props) {
           ))}
         </select>
       </div>
-      {formError && (
-        <p className="error" role="alert">
-          {formError}
-        </p>
-      )}
       <div className="actions">
         <button type="button" className="ghost" onClick={onCancel}>
           Cancel
