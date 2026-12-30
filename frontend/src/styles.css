@@ -1,13 +1,14 @@
 :root {
-  --bg: #fffcf5;
+  --bg: #fff9f5;
   --card: #fff;
-  --line: #ecdfc8;
-  --edge: #c9b797;
-  --text: #2c2115;
-  --muted: #75654f;
-  --sun: #ffc233;
-  --focus: #b84a00;
-  --red: #b3261e;
+  --tint: #fde7dc;
+  --line: #f1d9cc;
+  --edge: #d3ac99;
+  --text: #33201a;
+  --muted: #7d5f54;
+  --ember: #cc4420;
+  --ember-dark: #ab3515;
+  --red: #b0182b;
   --tech: 'Chakra Petch', sans-serif;
   --snap: cubic-bezier(0.2, 0.9, 0.25, 1);
 }
@@ -55,7 +56,7 @@ button:disabled {
 }
 
 :focus-visible {
-  outline: 2px solid var(--focus);
+  outline: 2px solid var(--ember);
   outline-offset: 2px;
 }
 
@@ -69,7 +70,21 @@ main {
   align-items: center;
   justify-content: space-between;
   height: 74px;
-  background: var(--sun);
+  color: #fff;
+  background: var(--ember);
+}
+
+.topbar .primary {
+  color: var(--ember-dark);
+  background: #fff;
+}
+
+.topbar .primary:hover {
+  background: var(--tint);
+}
+
+.topbar .primary:focus-visible {
+  outline-color: #fff;
 }
 
 main {
@@ -94,13 +109,13 @@ body:has(dialog[open]) main {
 
 .primary {
   color: #fff;
-  background: var(--text);
+  background: var(--ember);
   border-radius: 6px;
   transition: background 0.15s;
 }
 
 .primary:hover:enabled {
-  background: #4d3b27;
+  background: var(--ember-dark);
 }
 
 .ghost {
@@ -133,8 +148,7 @@ body:has(dialog[open]) main {
 }
 
 .toolbar input,
-.field input,
-.field select {
+.field > input {
   width: 100%;
   height: 42px;
   padding: 0 12px;
@@ -149,9 +163,8 @@ body:has(dialog[open]) main {
 }
 
 .toolbar input:hover,
-.field input:hover,
-.field select:hover {
-  border-color: #8f7c5c;
+.field > input:hover {
+  border-color: #a87a65;
 }
 
 input::placeholder {
@@ -163,7 +176,7 @@ input::placeholder {
   display: grid;
   grid-template-columns: repeat(6, 1fr);
   margin: 26px 0 8px;
-  background: #fff1d0;
+  background: var(--tint);
   border-radius: 6px;
 }
 
@@ -184,14 +197,14 @@ input::placeholder {
 }
 
 .tabs button[aria-pressed='true'] {
-  color: var(--text);
+  color: #fff;
 }
 
 .marker {
   position: absolute;
   inset: 0 auto 0 0;
   width: calc(100% / 6);
-  background: var(--sun);
+  background: var(--ember);
   border-radius: 6px;
   transition: transform 0.35s var(--snap);
 }
@@ -316,7 +329,7 @@ tbody tr:hover td {
 }
 
 .picker select:hover {
-  border-color: #8f7c5c;
+  border-color: #a87a65;
 }
 
 .new {
@@ -360,7 +373,7 @@ tbody tr:hover td {
 }
 
 .pager button:hover:enabled {
-  border-color: #8f7c5c;
+  border-color: #a87a65;
 }
 
 .error {
@@ -381,7 +394,7 @@ tbody tr:hover td {
 }
 
 dialog {
-  width: min(420px, 100vw);
+  width: min(440px, 100vw);
   max-width: none;
   height: 100dvh;
   max-height: none;
@@ -391,7 +404,6 @@ dialog {
   color: var(--text);
   background: var(--card);
   border: 0;
-  border-left: 6px solid var(--sun);
   transform: translateX(100%);
   transition:
     transform 0.45s var(--snap),
@@ -400,7 +412,7 @@ dialog {
 }
 
 dialog::backdrop {
-  background: rgb(70 48 18 / 0.35);
+  background: rgb(74 32 18 / 0.4);
   opacity: 0;
   transition:
     opacity 0.3s,
@@ -427,50 +439,175 @@ dialog[open]::backdrop {
 }
 
 .lead-form {
-  padding: 32px 30px;
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
 }
 
-.lead-form h2 {
-  margin-bottom: 20px;
+.form-top {
+  padding: 28px 30px 0;
+  color: #fff;
+  background: var(--ember);
+  /* the preview card hangs over the bottom edge */
+  margin-bottom: 46px;
+}
+
+.preview {
+  position: relative;
+  display: grid;
+  gap: 2px;
+  margin-top: 20px;
+  margin-bottom: -26px;
+  padding: 16px 18px;
+  color: var(--text);
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+
+.preview strong {
+  padding-right: 110px;
+  font-family: var(--tech);
+  font-size: 19px;
+}
+
+.preview strong,
+.preview span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.preview span {
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.preview .tag {
+  position: absolute;
+  top: 18px;
+  right: 18px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.tag::before,
+.choices label::before {
+  content: '';
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  margin-right: 8px;
+  border-radius: 2px;
+  background: var(--mark);
+}
+
+.fields {
+  flex: 1;
+  padding: 0 30px;
 }
 
 .field {
-  margin-bottom: 16px;
+  margin: 0 0 18px;
+  padding: 0;
+  border: 0;
 }
 
 dialog[open] .field {
   animation: slot-in 0.45s var(--snap) backwards;
 }
 
-dialog[open] .field:nth-of-type(1) {
+dialog[open] .field:nth-child(1) {
   animation-delay: 0.08s;
 }
-dialog[open] .field:nth-of-type(2) {
+dialog[open] .field:nth-child(2) {
   animation-delay: 0.13s;
 }
-dialog[open] .field:nth-of-type(3) {
+dialog[open] .field:nth-child(3) {
   animation-delay: 0.18s;
 }
-dialog[open] .field:nth-of-type(4) {
+dialog[open] .field:nth-child(4) {
   animation-delay: 0.23s;
 }
 
-.field label {
+.field > label,
+.field legend {
   display: block;
-  margin-bottom: 5px;
+  margin-bottom: 6px;
+  padding: 0;
   font-size: 14px;
-  color: var(--muted);
+  font-weight: 600;
 }
 
-.field input[aria-invalid='true'] {
+.field > input {
+  height: 46px;
+  background: var(--bg);
+}
+
+.field > input:focus {
+  background: #fff;
+  border-color: var(--ember);
+}
+
+.field > input[aria-invalid='true'] {
   border-color: var(--red);
 }
 
-.actions {
+.choices {
   display: flex;
-  justify-content: flex-end;
-  gap: 6px;
-  margin-top: 24px;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.choices label {
+  position: relative;
+  display: flex;
+  align-items: center;
+  height: 38px;
+  padding: 0 13px;
+  border: 1px solid var(--edge);
+  border-radius: 6px;
+  cursor: pointer;
+  transition:
+    background 0.15s,
+    border-color 0.15s;
+}
+
+.choices label:hover {
+  border-color: #a87a65;
+}
+
+.choices label:has(:checked) {
+  background: var(--tint);
+  border-color: var(--ember);
+}
+
+.choices label:has(:focus-visible) {
+  outline: 2px solid var(--ember);
+  outline-offset: 2px;
+}
+
+.choices input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.actions {
+  position: sticky;
+  bottom: 0;
+  display: flex;
+  gap: 8px;
+  padding: 16px 30px;
+  background: var(--card);
+  border-top: 1px solid var(--line);
+}
+
+.actions .primary {
+  flex: 1;
+  height: 46px;
 }
 
 .toast {

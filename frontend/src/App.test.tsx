@@ -158,6 +158,9 @@ test('shows field errors from the API and keeps the input', async () => {
   // once under the field, once in the toast
   await waitFor(() => expect(screen.getAllByText('Enter a valid email')).toHaveLength(2))
   expect(email.value).toBe('nope')
+
+  await userEvent.type(email, '@example.com')
+  expect(email.getAttribute('aria-invalid')).toBe('false')
   screen.getByRole('dialog')
 })
 

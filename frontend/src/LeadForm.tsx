@@ -8,7 +8,6 @@ import {
   type FieldErrors,
   type Lead,
   type NewLead,
-  type Status,
 } from './api'
 
 const empty: NewLead = { name: '', email: '', phone: '', status: 'new' }
@@ -46,15 +45,19 @@ export default function LeadForm({ onCreated, onCancel }: Props) {
     }
   }
 
-  function field(name: 'name' | 'email' | 'phone', label: string, type: string) {
+  function field(name: 'name' | 'email' | 'phone', label: string, type: string, example: string) {
     return (
       <div className="field">
         <label htmlFor={name}>{label}</label>
         <input
           id={name}
           type={type}
+          placeholder={example}
           value={form[name]}
-          onChange={(e) => setForm({ ...form, [name]: e.target.value })}
+          onChange={(e) => {
+            setForm({ ...form, [name]: e.target.value })
+            setErrors({ ...errors, [name]: undefined })
+          }}
           aria-invalid={!!errors[name]}
           aria-describedby={errors[name] ? `${name}-error` : undefined}
         />
@@ -70,24 +73,38 @@ export default function LeadForm({ onCreated, onCancel }: Props) {
   // noValidate: the API owns validation, so the messages come from one place
   return (
     <form className="lead-form" onSubmit={handleSubmit} noValidate>
-      <h2 id="dialog-title">New lead</h2>
-      {field('name', 'Name', 'text')}
-      {field('email', 'Email', 'email')}
-      {field('phone', 'Phone', 'tel')}
-      <div className="field">
-        <label htmlFor="status">Status</label>
-        <select
-          id="status"
-          value={form.status}
-          onChange={(e) => setForm({ ...form, status: e.target.value as Status })}
-        >
-          {STATUSES.map((s) => (
-            <option key={s} value={s}>
-              {statusLabel(s)}
-            </option>
-          ))}
-        </select>
+      <div className="form-top">
+        <h2 id="dialog-title">New lead</h2>
+        <div className="preview" aria-hidden="true">
+          <strong>{form.name || 'Full name'}</strong>
+          <span>{form.email || 'Email address'}</span>
+          <span>{form.phone || 'Phone number'}</span>
+          <span className={`tag ${form.status}`}>{statusLabel(form.status)}</span>
+        </div>
       </div>
+
+      <div className="fields">
+        {field('name', 'Name', 'text', 'Asha Rao')}
+        {field('email', 'Email', 'email', 'asha@company.com')}
+        {field('phone', 'Phone', 'tel', '+91 98765 43210')}
+        <fieldset className="field">
+          <legend>Status</legend>
+          <div className="choices">
+            {STATUSES.map((s) => (
+              <label key={s} className={s}>
+                <input
+                  type="radio"
+                  name="status"
+                  checked={form.status === s}
+                  onChange={() => setForm({ ...form, status: s })}
+                />
+                {statusLabel(s)}
+              </label>
+            ))}
+          </div>
+        </fieldset>
+      </div>
+
       <div className="actions">
         <button type="button" className="ghost" onClick={onCancel}>
           Cancel
