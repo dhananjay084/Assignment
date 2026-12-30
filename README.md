@@ -8,7 +8,7 @@ The application provides a lightweight, maintainable architecture
 with a focus on performance, data integrity, usability, and
 deployment simplicity.
 
-**Live URL:** Deployment pending
+**Live URL:** https://lead-tracker-1lyw.onrender.com
 
 **Technology Stack:** React, TypeScript, Vite, Go, PostgreSQL
 
