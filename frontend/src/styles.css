@@ -1,14 +1,15 @@
 :root {
-  --bg: #fff9f5;
+  --bg: #fffaf6;
   --card: #fff;
-  --tint: #fde7dc;
-  --line: #f1d9cc;
-  --edge: #d3ac99;
-  --text: #33201a;
-  --muted: #7d5f54;
-  --ember: #cc4420;
-  --ember-dark: #ab3515;
-  --red: #b0182b;
+  --tint: #fcefe4;
+  --apricot: #f7d3b5;
+  --line: #f0e0d2;
+  --edge: #d6bba5;
+  --text: #3a2a20;
+  --muted: #7a6455;
+  --brown: #80502f;
+  --brown-dark: #683f23;
+  --red: #b23c34;
   --tech: 'Chakra Petch', sans-serif;
   --snap: cubic-bezier(0.2, 0.9, 0.25, 1);
 }
@@ -56,7 +57,7 @@ button:disabled {
 }
 
 :focus-visible {
-  outline: 2px solid var(--ember);
+  outline: 2px solid var(--brown);
   outline-offset: 2px;
 }
 
@@ -70,21 +71,7 @@ main {
   align-items: center;
   justify-content: space-between;
   height: 74px;
-  color: #fff;
-  background: var(--ember);
-}
-
-.topbar .primary {
-  color: var(--ember-dark);
-  background: #fff;
-}
-
-.topbar .primary:hover {
-  background: var(--tint);
-}
-
-.topbar .primary:focus-visible {
-  outline-color: #fff;
+  background: var(--apricot);
 }
 
 main {
@@ -109,13 +96,13 @@ body:has(dialog[open]) main {
 
 .primary {
   color: #fff;
-  background: var(--ember);
+  background: var(--brown);
   border-radius: 6px;
   transition: background 0.15s;
 }
 
 .primary:hover:enabled {
-  background: var(--ember-dark);
+  background: var(--brown-dark);
 }
 
 .ghost {
@@ -164,7 +151,7 @@ body:has(dialog[open]) main {
 
 .toolbar input:hover,
 .field > input:hover {
-  border-color: #a87a65;
+  border-color: #a98a72;
 }
 
 input::placeholder {
@@ -197,14 +184,14 @@ input::placeholder {
 }
 
 .tabs button[aria-pressed='true'] {
-  color: #fff;
+  color: var(--text);
 }
 
 .marker {
   position: absolute;
   inset: 0 auto 0 0;
   width: calc(100% / 6);
-  background: var(--ember);
+  background: var(--apricot);
   border-radius: 6px;
   transition: transform 0.35s var(--snap);
 }
@@ -329,7 +316,7 @@ tbody tr:hover td {
 }
 
 .picker select:hover {
-  border-color: #a87a65;
+  border-color: #a98a72;
 }
 
 .new {
@@ -373,7 +360,7 @@ tbody tr:hover td {
 }
 
 .pager button:hover:enabled {
-  border-color: #a87a65;
+  border-color: #a98a72;
 }
 
 .error {
@@ -412,7 +399,7 @@ dialog {
 }
 
 dialog::backdrop {
-  background: rgb(74 32 18 / 0.4);
+  background: rgb(84 60 42 / 0.32);
   opacity: 0;
   transition:
     opacity 0.3s,
@@ -446,8 +433,7 @@ dialog[open]::backdrop {
 
 .form-top {
   padding: 28px 30px 0;
-  color: #fff;
-  background: var(--ember);
+  background: var(--apricot);
   /* the preview card hangs over the bottom edge */
   margin-bottom: 46px;
 }
@@ -546,7 +532,7 @@ dialog[open] .field:nth-child(4) {
 
 .field > input:focus {
   background: #fff;
-  border-color: var(--ember);
+  border-color: var(--brown);
 }
 
 .field > input[aria-invalid='true'] {
@@ -574,16 +560,16 @@ dialog[open] .field:nth-child(4) {
 }
 
 .choices label:hover {
-  border-color: #a87a65;
+  border-color: #a98a72;
 }
 
 .choices label:has(:checked) {
   background: var(--tint);
-  border-color: var(--ember);
+  border-color: var(--brown);
 }
 
 .choices label:has(:focus-visible) {
-  outline: 2px solid var(--ember);
+  outline: 2px solid var(--brown);
   outline-offset: 2px;
 }
 
