@@ -1,122 +1,393 @@
 # Lead Tracker
 
-A small app to keep track of sales leads. You can add a lead, move it through statuses (new, contacted, qualified, won, lost), and search or filter the list.
+A full-stack lead management application designed to simplify
+sales lead tracking, status management, and lead discovery
+through a clean and responsive user interface.
 
-**Live URL:** _not deployed yet_
+The application provides a lightweight, maintainable architecture
+with a focus on performance, data integrity, usability, and
+deployment simplicity.
 
-**Stack:** React + TypeScript (Vite), Go, PostgreSQL
+**Live URL:** Deployment pending
+
+**Technology Stack:** React, TypeScript, Vite, Go, PostgreSQL
+
+## Features
+
+- Create and manage sales leads.
+- Track leads through different lifecycle stages:
+  - New
+  - Contacted
+  - Qualified
+  - Won
+  - Lost
+- Search leads by name, email, or phone number.
+- Filter leads by status.
+- Server-side pagination.
+- Responsive user interface.
+- Side-panel lead creation form.
+- Success and error feedback for user actions.
+- Backend validation and structured error responses.
+- Database health monitoring.
+- Docker-based deployment support.
+- Automated testing and CI workflows.
+
+## Technology Stack
+
+| Layer | Technology |
+| --- | --- |
+| Frontend | React, TypeScript, Vite |
+| Backend | Go, net/http |
+| Database | PostgreSQL |
+| Database Driver | pgx |
+| Styling | CSS |
+| Containerization | Docker, Docker Compose |
+| CI/CD | GitHub Actions |
+| Deployment | Render |
 
 ## Architecture
 
-```
-Browser ── React app ── /api ──> Go server ──> PostgreSQL
+The application follows a lightweight client-server architecture
+with a clear separation between presentation, business logic,
+and data persistence.
+
+```text
+Browser
+   |
+   v
+React + TypeScript
+   |
+   | REST API
+   v
+Go Backend
+   |
+   | pgx / SQL
+   v
+PostgreSQL
 ```
 
-In production a single Go binary serves both the API and the built React files, so there is one URL and no CORS setup. In development Vite serves the frontend and proxies `/api` to the Go server.
+In production, a single Go binary serves both the REST API and
+the compiled React application. This simplifies deployment,
+reduces infrastructure requirements, and eliminates the need
+for cross-origin configuration.
 
-```
+During development, Vite serves the frontend and proxies API
+requests to the Go backend.
+
+## Project Structure
+
+```text
 backend/
-  main.go        startup, static files, graceful shutdown
-  handlers.go    routes, request parsing, responses
-  lead.go        lead type and validation
-  store.go       SQL queries
-  schema.sql     table and indexes, applied on startup
-frontend/src/
-  App.tsx        list state: search, filter, paging
-  LeadDialog.tsx side panel built on <dialog>
-  LeadForm.tsx   create form
-  LeadTable.tsx  table with the status dropdown
-  api.ts         typed fetch calls
+├── main.go          Application startup and server configuration
+├── handlers.go      API routes and request handling
+├── lead.go          Lead model and validation
+├── store.go         Database operations and SQL queries
+└── schema.sql       Database schema and indexes
+
+frontend/
+└── src/
+    ├── App.tsx          Application state and lead management
+    ├── LeadDialog.tsx   Lead creation side panel
+    ├── LeadForm.tsx     Lead creation form
+    ├── LeadTable.tsx    Lead listing and status management
+    └── api.ts          Typed API communication
 ```
 
-### API
+## API Documentation
 
-| Method | Path | Notes |
+| Method | Endpoint | Description |
 | --- | --- | --- |
-| GET | `/api/leads` | optional `q`, `status`, `page`, `limit` (max 100) |
-| POST | `/api/leads` | `name`, `email`, `phone`, optional `status` |
-| PATCH | `/api/leads/{id}/status` | `{"status": "won"}` |
-| GET | `/healthz` | also checks the database |
+| GET | `/api/leads` | Retrieve leads with search, filtering, and pagination |
+| POST | `/api/leads` | Create a new lead |
+| PATCH | `/api/leads/{id}/status` | Update lead status |
+| GET | `/healthz` | Check application and database health |
 
-`q` matches any part of the name, email or phone. Validation errors come back as `{"error": "...", "fields": {"email": "..."}}`.
+### Query Parameters
 
-## Setup
+The lead listing endpoint supports the following optional
+query parameters:
 
-### With Docker
+| Parameter | Description |
+| --- | --- |
+| `q` | Search by name, email, or phone |
+| `status` | Filter leads by status |
+| `page` | Requested page number |
+| `limit` | Number of records per page, maximum 100 |
+
+### Create Lead
+
+```json
+{
+  "name": "John Doe",
+  "email": "john@example.com",
+  "phone": "9876543210",
+  "status": "new"
+}
+```
+
+The status field is optional.
+
+### Update Lead Status
+
+```json
+{
+  "status": "won"
+}
+```
+
+### Validation Error Response
+
+```json
+{
+  "error": "please check the form",
+  "fields": {
+    "email": "Enter a valid email"
+  }
+}
+```
+
+## Getting Started
+
+### Prerequisites
+
+- Go 1.25+
+- Node.js 22+
+- PostgreSQL
+- Docker and Docker Compose (optional)
+
+### Running with Docker
+
+Build and start the application:
 
 ```sh
 docker compose up --build
 ```
 
-Open http://localhost:8080.
+Access the application at:
 
-### Without Docker for the app
+http://localhost:8080
 
-You need Go 1.25+, Node 22+ and PostgreSQL. If you don't have Postgres locally, `docker compose up -d db` starts one with the credentials below.
+### Running Locally
+
+If PostgreSQL is not installed locally, start the database
+container:
 
 ```sh
-# terminal 1
-cd backend
-export DATABASE_URL="postgres://leads:leads@localhost:5432/leads?sslmode=disable"
-go run .
+docker compose up -d db
+```
 
-# terminal 2
+Start the backend:
+
+```sh
+cd backend
+
+export DATABASE_URL="postgres://leads:leads@localhost:5432/leads?sslmode=disable"
+
+go run .
+```
+
+Start the frontend in a separate terminal:
+
+```sh
 cd frontend
+
 npm install
 npm run dev
 ```
 
-Open http://localhost:5173.
+Access the frontend at:
 
-| Variable | Required | Meaning |
+http://localhost:5173
+
+## Environment Variables
+
+| Variable | Required | Description |
 | --- | --- | --- |
-| `DATABASE_URL` | yes | Postgres connection string |
-| `PORT` | no | defaults to 8080 |
-| `STATIC_DIR` | no | folder with the built frontend, set in the Docker image |
+| `DATABASE_URL` | Yes | PostgreSQL connection string |
+| `PORT` | No | Backend server port, defaults to 8080 |
+| `STATIC_DIR` | No | Directory containing compiled frontend assets |
+| `TEST_DATABASE_URL` | No | Dedicated database connection for integration tests |
 
-### Tests
+## Engineering Decisions
+
+### Lightweight Backend Architecture
+
+Go's standard `net/http` package was selected instead of an
+external framework to minimize dependencies and maintain a
+straightforward request-handling architecture.
+
+### Database Access
+
+PostgreSQL is accessed using pgx and parameterized SQL queries.
+This provides direct control over database operations without
+introducing unnecessary ORM abstractions.
+
+### Data Integrity
+
+Lead statuses are validated at both the application and
+database levels. Email uniqueness is enforced without
+case sensitivity to prevent duplicate lead records.
+
+### Search and Filtering
+
+Search functionality supports partial matching across lead
+names, email addresses, and phone numbers.
+
+Phone numbers are normalized before storage to ensure
+consistent search results.
+
+SQL wildcard characters are escaped to prevent unintended
+search behavior.
+
+### Pagination
+
+Server-side pagination limits the number of records returned
+per request, improving response size and frontend performance.
+
+### Deployment Architecture
+
+The production frontend is served directly by the Go backend,
+allowing the application to run as a single deployable service.
+
+## Testing
+
+The application includes backend and frontend tests covering
+core functionality and validation scenarios.
+
+### Backend Tests
 
 ```sh
-cd backend && go test ./...
-cd frontend && npm test
+cd backend
+go test ./...
 ```
 
-The store tests run real SQL and are skipped unless `TEST_DATABASE_URL` is set. Point it at a separate database, because they truncate the `leads` table:
+### Frontend Tests
+
+```sh
+cd frontend
+npm test
+```
+
+### Database Integration Tests
+
+Database integration tests execute SQL queries against a real
+PostgreSQL instance.
+
+Create a dedicated test database:
 
 ```sh
 docker compose exec db createdb -U leads leads_test
+```
+
+Configure the test database connection:
+
+```sh
 export TEST_DATABASE_URL="postgres://leads:leads@localhost:5432/leads_test?sslmode=disable"
 ```
 
-GitHub Actions runs both suites, with Postgres, and builds the Docker image on every push to `main`.
+Run the backend tests:
+
+```sh
+cd backend
+go test ./...
+```
+
+**Important:** Integration tests truncate the leads table.
+Always use a dedicated test database.
+
+### Validation and Quality Assurance
+
+- Backend API and validation testing.
+- PostgreSQL integration testing.
+- Frontend component testing.
+- TypeScript type checking.
+- Production build verification.
+- Desktop and mobile responsiveness testing.
+- Error handling and server unavailability testing.
+
+## Continuous Integration
+
+GitHub Actions is configured to automate project validation
+on every push to the `main` branch.
+
+The workflow includes:
+
+- Backend test execution.
+- PostgreSQL integration tests.
+- Frontend test execution.
+- Docker image build verification.
 
 ## Deployment
 
-`render.yaml` describes the web service and the database for [Render](https://render.com).
+The application includes a `render.yaml` blueprint for
+deployment on Render.
 
-1. Push the repo to GitHub.
-2. In Render choose **New > Blueprint** and select the repo.
-3. Apply it. Render builds the Dockerfile, creates the database and sets `DATABASE_URL`.
+### Deploy on Render
 
-The table is created when the server first starts. Free web services sleep when idle, so the first request can be slow, and free databases expire after a limited time.
+1. Push the project repository to GitHub.
+2. Sign in to Render.
+3. Select **New > Blueprint**.
+4. Connect the GitHub repository.
+5. Apply the blueprint.
+6. Wait for the application and database provisioning.
 
-Any other host that runs a Docker image works too, as long as `DATABASE_URL` is set.
+Render builds the Docker image, provisions PostgreSQL, and
+configures the required database connection.
 
-## Trade-offs
+The database schema is initialized when the backend starts.
 
-- **No login.** It wasn't in the requirements, so anyone with the URL can see and edit leads. Don't put real customer data in the public deployment.
-- **Email is unique**, ignoring case. This stops the same lead being added twice, but two people can't share an address.
-- **Validation lives only in the backend.** There is one set of rules, at the cost of a request to see an error.
-- **Search uses `ILIKE '%term%'`**, which scans the table. That is fine for thousands of leads, not for millions.
-- **Offset paging** is simple and gives page numbers, but slows down on very deep pages.
-- **Schema is one `CREATE TABLE IF NOT EXISTS` file.** Enough for one table; it can't handle later column changes.
-- **Plain `net/http` and SQL** instead of a framework and ORM, since there are only a few routes and queries.
+The application can also be deployed to any infrastructure
+that supports Docker and PostgreSQL.
 
-## Future improvements
+Free hosting plans may introduce cold starts and database
+retention limitations.
 
-- Login and per-user leads
-- Edit and delete leads, notes, and a status history
-- Proper migrations (goose or golang-migrate)
-- `pg_trgm` index for faster search
-- CSV import and export
-- Browser end-to-end tests
+## Current Limitations and Trade-offs
+
+The following decisions were made to maintain a focused
+implementation aligned with the current project scope.
+
+| Area | Current Approach | Consideration |
+| --- | --- | --- |
+| Authentication | No authentication | Public deployments should not contain sensitive customer data |
+| Email uniqueness | Case-insensitive unique email | Multiple leads cannot share an email address |
+| Validation | Backend-driven validation | Validation feedback requires an API request |
+| Search | PostgreSQL `ILIKE` | Suitable for smaller datasets; larger datasets may require additional indexing |
+| Pagination | Offset-based pagination | Deep pagination may become less efficient |
+| Database schema | Startup schema initialization | Future schema changes require a migration strategy |
+| Dependencies | Standard Go HTTP package and SQL | Reduced complexity for the current application scope |
+
+## Future Improvements
+
+- Authentication and authorization.
+- User-specific lead management.
+- Role-based access control.
+- Lead editing and deletion.
+- Lead notes and activity history.
+- Lead status change history.
+- Database migrations using Goose or golang-migrate.
+- PostgreSQL trigram indexes for scalable search.
+- CSV import and export.
+- Browser-based end-to-end testing.
+- Sales analytics and reporting dashboard.
+
+## Development Approach
+
+The project follows a pragmatic engineering approach focused
+on simplicity, maintainability, and clear separation of
+responsibilities.
+
+Technical decisions prioritize the current application
+requirements while allowing future improvements without
+introducing unnecessary architectural complexity.
+
+The implementation was reviewed against the assignment
+requirements, with particular attention to functionality,
+data integrity, user experience, testing, and deployment
+readiness.
+
+## AI Usage
+
+Details regarding AI-assisted development, code optimization,
+testing, and technical review are documented separately in
+[AGENT.md](./AGENT.md).
